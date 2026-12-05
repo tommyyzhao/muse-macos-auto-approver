@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  macos-build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile Swift binary
+        run: swiftc -O -warn-concurrency -warnings-as-errors -o /tmp/MuseAutoApprover src/main.swift
+
+      - name: Smoke-test CLI flags
+        run: |
+          /tmp/MuseAutoApprover --version
+          /tmp/MuseAutoApprover --help >/dev/null
+
+      - name: Validate plist templates
+        run: |
+          plutil -lint packaging/Info.plist
+          plutil -lint packaging/com.local.muse-auto-approver.plist.template
+
+      - name: Check bash syntax
+        run: bash -n scripts/install.sh scripts/uninstall.sh
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint shell scripts
+        run: shellcheck -x scripts/install.sh scripts/uninstall.sh
