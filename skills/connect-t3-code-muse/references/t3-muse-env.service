@@ -1,0 +1,42 @@
+# T3 Muse environment server (systemd unit).
+# Installed as a SYSTEM unit because cron/agent runs get their whole process
+# tree reaped when the run ends — even setsid-detached children die within
+# ~2 minutes when launched from an agent or scheduled run. A systemd unit
+# lives outside any run's cgroup and survives; Restart=always also recovers
+# the server from transient relay failures.
+#
+# /etc/systemd/system/ does NOT survive VM replacement, so keep a durable
+# copy under ~/workspace/t3-muse-env/systemd/ and let the dispatcher watchdog
+# reinstall it if missing.
+[Unit]
+Description=T3 Code server — Muse environment
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/hatch/workspace/t3-muse-env
+# The server's control plane (T3 Connect link reconciliation, telemetry)
+# needs the VM egress proxy for HTTPS — without it, the relay client never
+# starts. Set the proxy vars on the systemd MANAGER via
+# `systemctl set-environment` (from your own shell env) so they flow into
+# this service — NEVER write a credentialed proxy URL to any file.
+# cloudflared's data-plane dial uses the same proxy via lowercase all_proxy
+# (kept by cloudflared-wrapper.sh); the VM network intercepts all outbound
+# TCP to the egress proxy anyway, so direct dials do not exist here.
+Environment=no_proxy=localhost,127.0.0.1,::1,[::1],198.19.0.1,198.19.0.2
+Environment=NO_PROXY=localhost,127.0.0.1,::1,[::1],198.19.0.1,198.19.0.2
+Environment=NODE_USE_ENV_PROXY=1
+ExecStart=/home/hatch/workspace/t3-muse-env/run-server.sh
+Restart=always
+RestartSec=10
+# The launcher execs `unshare -m` (mount namespace for the DNS workaround)
+# and spawns cloudflared + the DoH forwarder; keep them in this unit's cgroup
+# so stop/restart cleans them up together.
+KillMode=control-group
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

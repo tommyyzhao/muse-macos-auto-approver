@@ -97,6 +97,19 @@ tail -f ~/.local/state/muse-auto-approver/approvals.log
 tail -f ~/.local/state/muse-auto-approver/daemon.log
 ```
 
+## Agent Skill: Connect T3 Code to Muse
+
+Want to use **Muse** as a linked remote coding agent right inside **T3 Code**? This repository includes a ready-to-use Agent Skill with the complete setup guide and sanitized templates (`systemd` service, `unshare -m` TCP DoH workaround, `cloudflared` wrapper, ACP v1 stdio bridge `agent.mjs` v0.3.0, and non-blocking side-chat dispatcher instructions):
+
+- Skill: [`skills/connect-t3-code-muse/SKILL.md`](skills/connect-t3-code-muse/SKILL.md)
+- Templates: [`skills/connect-t3-code-muse/references/`](skills/connect-t3-code-muse/references/)
+
+Install the skill with the Skills CLI (or point your coding agent / Muse directly at the repo):
+
+```bash
+npx skills add tommyyzhao/muse-macos-auto-approver
+```
+
 ## Uninstall
 
 ```bash

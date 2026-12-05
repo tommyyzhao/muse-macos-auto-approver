@@ -1,0 +1,21 @@
+{
+  "linkedEnvironmentsEnabled": true,
+  "providerInstances": {
+    "muse-bridge": {
+      "driver": "acpRegistry",
+      "displayName": "Muse (side chat)",
+      "enabled": true,
+      "config": {
+        "source": "local",
+        "agentId": "",
+        "commandPath": "/usr/bin/node",
+        "commandArgs": [
+          "/home/hatch/workspace/t3-muse-env/bridge/agent.mjs"
+        ],
+        "authMethodId": "",
+        "distribution": "auto",
+        "customModels": []
+      }
+    }
+  }
+}
